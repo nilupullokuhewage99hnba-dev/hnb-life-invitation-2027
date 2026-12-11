@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VIP Invitation 2027 | Nilupul Lokuhewage - HNB Life Deniyaya</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Three.js & GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --gold: #f5c542;
+      --gold-light: #ffe699;
+      --emerald: #0a3622;
+      --emerald-dark: #041a10;
+      --glass-bg: rgba(8, 28, 18, 0.68);
+      --glass-border: rgba(245, 197, 66, 0.38);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020805;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+      color: #ffffff;
+    }
+
+    /* 3D Earth Canvas */
+    #earth-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Mist & Atmospheric Layers */
+    .mist-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(circle at 50% 50%, transparent 28%, rgba(4, 26, 16, 0.85) 100%);
+    }
+
+    .moving-fog {
+      position: fixed;
+      top: 0;
+      left: -50%;
+      width: 200%;
+      height: 100%;
+      background: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/fog1.png') repeat-x;
+      background-size: cover;
+      opacity: 0.32;
+      z-index: 5;
+      pointer-events: none;
+      animation: fogMove 35s linear infinite;
+    }
+
+    @keyframes fogMove {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(50%, 0, 0); }
+    }
+
+    /* Scene Containers */
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scene.active {
+      pointer-events: auto;
+    }
+
+    /* Scene 1: Tap to Open */
+    #scene-start {
+      opacity: 1;
+      pointer-events: auto;
+      background: radial-gradient(circle at center, rgba(10, 54, 34, 0.45), #020805 85%);
+    }
+
+    .pulse-ring {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(245, 197, 66, 0.45);
+      animation: pulse 2s infinite;
+      background: rgba(10, 54, 34, 0.4);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 197, 66, 0.7); }
+      70% { transform: scale(1.06); box-shadow: 0 0 0 22px rgba(245, 197, 66, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 197, 66, 0); }
+    }
+
+    /* Scene 2: Location Pin */
+    .location-badge {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      padding: 18px 30px;
+      border-radius: 40px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .location-badge h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.55rem;
+      color: var(--gold);
+      letter-spacing: 2px;
+    }
+
+    .location-badge p {
+      font-size: 0.85rem;
+      color: #d1fae5;
+      margin-top: 5px;
+      letter-spacing: 1px;
+    }
+
+    /* Scene 3: Sinharaja Video Scene */
+    #scene-sinharaja {
+      background: #03130c;
+      transform: scale(1.08);
+    }
+
+    .bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      filter: brightness(0.78) contrast(1.08);
+    }
+
+    .video-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 35%, rgba(2, 14, 9, 0.82) 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .sinharaja-caption {
+      position: relative;
+      z-index: 2;
+      background: rgba(4, 24, 15, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 197, 66, 0.3);
+      padding: 16px 22px;
+      border-radius: 20px;
+      max-width: 340px;
+    }
+
+    /* Scene 4: Welcome & Profile Card */
+    #scene-profile {
+      background: radial-gradient(circle at top, rgba(16, 78, 50, 0.78), rgba(3, 18, 11, 0.96));
+    }
+
+    .glass-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 32px 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .profile-ring {
+      width: 126px;
+      height: 126px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--gold), #10b981, var(--gold));
+      box-shadow: 0 10px 25px rgba(245, 197, 66, 0.35);
+    }
+
+    .profile-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #041a10;
+      background: #0a3622;
+    }
+
+    .advisor-name {
+      font-family: 'Cinzel', serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .advisor-titles {
+      font-size: 0.84rem;
+      color: #a7f3d0;
+      line-height: 1.55;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #f5c542 0%, #d99b16 100%);
+      color: #041a10;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(245, 197, 66, 0.45);
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Scene 5: Final Invitation Card (Waterfall & Mist Theme) */
+    #scene-invitation {
+      background: linear-gradient(to bottom, rgba(2, 16, 10, 0.58), rgba(2, 16, 10, 0.92)),
+                  url('https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+      overflow-y: auto;
+    }
+
+    .invite-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(5, 24, 15, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid var(--gold);
+      border-radius: 26px;
+      padding: 26px 20px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .year-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, transparent, rgba(245, 197, 66, 0.25), transparent);
+      border-top: 1px solid var(--gold);
+      border-bottom: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 4px 20px;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+
+    .invite-headline-si {
+      font-family: 'Noto Sans Sinhala', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.48;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .invite-sub-en {
+      font-size: 0.84rem;
+      color: #d1fae5;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .details-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: left;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.9rem;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-icon {
+      font-size: 1.2rem;
+    }
+
+    .detail-label {
+      color: var(--gold-light);
+      font-weight: 600;
+      min-width: 65px;
+    }
+
+    .detail-val {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .products-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .product-chip {
+      font-size: 0.72rem;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #ecfdf5;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .whatsapp-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
+    }
+
+    .waterfall-shimmer {
+      position: absolute;
+      top: 0;
+      right: 12%;
+      width: 45px;
+      height: 100%;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(209, 250, 229, 0.14), rgba(255, 255, 255, 0));
+      filter: blur(8px);
+      animation: waterfallFlow 2.4s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes waterfallFlow {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Earth Canvas -->
+  <canvas id="earth-canvas"></canvas>
+
+  <!-- Mist & Fog Layers -->
+  <div class="mist-layer"></div>
+  <div class="moving-fog"></div>
+
+  <!-- SCENE 1: Start Trigger -->
+  <div id="scene-start" class="scene active">
+    <div class="pulse-ring" onclick="startJourney()">
+      <span style="font-size: 2.1rem;">🌍</span>
+    </div>
+    <p style="font-family: 'Cinzel', serif; color: var(--gold); letter-spacing: 3px; font-size: 0.95rem; font-weight: 700;">
+      TAP TO OPEN INVITATION
+    </p>
+    <p style="font-size: 0.78rem; color: #a7f3d0; margin-top: 8px;">
+      2027 New Year Exclusive Experience
+    </p>
+  </div>
+
+  <!-- SCENE 2: Deniyaya Location -->
+  <div id="scene-location" class="scene">
+    <div class="location-badge">
+      <div style="font-size: 2rem; margin-bottom: 6px;">📍</div>
+      <h2>HNB LIFE DENIYAYA</h2>
+      <p>SRI LANKA • GATEWAY TO SINHARAJA</p>
+    </div>
+  </div>
+
+  <!-- SCENE 3: Sinharaja Video (Elephant in Mist) -->
+  <div id="scene-sinharaja" class="scene">
+    <video class="bg-video" autoplay loop muted playsinline preload="auto" src="./sinharaja.mp4"></video>
+    <div class="video-vignette"></div>
+    <div class="sinharaja-caption">
+      <h3 style="font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.2rem; letter-spacing: 2px;">
+        SINHARAJA RAINFOREST
+      </h3>
+      <p style="font-size: 0.84rem; color: #ecfdf5; margin-top: 5px; line-height: 1.45;">
+        Misty emerald mornings of Deniyaya leading to a new beginning...
+      </p>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Welcome & Nilupul Lokuhewage Profile -->
+  <div id="scene-profile" class="scene">
+    <div class="glass-card">
+      <span class="welcome-tag">✨ Welcome to HNB Life ✨</span>
+
+      <div class="profile-ring">
+        <img src="./nilupul.jpg" alt="Nilupul Lokuhewage" id="user-photo" />
+      </div>
+
+      <h1 class="advisor-name">Nilupul Lokuhewage</h1>
+      <p class="advisor-titles">
+        Senior Field Executive | Senior Life Planner<br/>
+        Financial Advisor • HNB Life Deniyaya
+      </p>
+
+      <button class="cta-btn" onclick="openInvitation()">
+        <span>Invitation For You</span>
+        <span>✨</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SCENE 5: Final Invitation Card -->
+  <div id="scene-invitation" class="scene">
+    <div class="waterfall-shimmer"></div>
+    <div class="invite-card">
+      <div class="year-badge">2027 NEW YEAR</div>
+
+      <h2 class="invite-headline-si">
+        2027 අලුතින් HNB Life අපිත් එක්ක ගනුදෙනුවක් පටන් ගමු!
+      </h2>
+      <p class="invite-sub-en">
+        Begin your new year with trusted financial protection & wealth growth at HNB Life Deniyaya.
+      </p>
+
+      <div class="details-box">
+        <div class="detail-row">
+          <span class="detail-icon">📅</span>
+          <span class="detail-label">Date:</span>
+          <span class="detail-val">2027 / 01 / 01</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-icon">⏰</span>
+          <span class="detail-label">Time:</span>
+          <span class="detail-val">10:02 AM</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-icon">🏢</span>
+          <span class="detail-label">Venue:</span>
+          <span class="detail-val">HNB Life Deniyaya Branch</span>
+        </div>
+      </div>
+
+      <div class="products-grid">
+        <span class="product-chip">📈 Investment Plans</span>
+        <span class="product-chip">🎓 Child Education</span>
+        <span class="product-chip">🛡️ Life Insurance</span>
+        <span class="product-chip">🌴 Retirement Plans</span>
+        <span class="product-chip">🏥 Health Insurance</span>
+      </div>
+
+      <a href="https://wa.me/94712279963?text=Hello%20Nilupul%2C%20I%20received%20your%202027%20New%20Year%20Invitation%20for%20HNB%20Life%20Deniyaya!" target="_blank" class="whatsapp-btn">
+        <span>Connect on WhatsApp</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // 1. THREE.JS 3D EARTH
+    const canvas = document.getElementById('earth-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 4.2;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 1500;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount * 3; i++) {
+      starPos[i] = (Math.random() - 0.5) * 40;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.04, transparent: true, opacity: 0.8 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    const textureLoader = new THREE.TextureLoader();
+    const earthTex = textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_atmos_2048.jpg');
+    const bumpTex = textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_normal_2048.jpg');
+    const cloudTex = textureLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_clouds_1024.png');
+
+    const earth = new THREE.Mesh(
+      new THREE.SphereGeometry(1.3, 64, 64),
+      new THREE.MeshPhongMaterial({ map: earthTex, bumpMap: bumpTex, bumpScale: 0.03, shininess: 15 })
+    );
+    scene.add(earth);
+
+    const clouds = new THREE.Mesh(
+      new THREE.SphereGeometry(1.325, 64, 64),
+      new THREE.MeshPhongMaterial({ map: cloudTex, transparent: true, opacity: 0.55 })
+    );
+    scene.add(clouds);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const dirLight = new THREE.DirectionalLight(0xffe699, 1.4);
+    dirLight.position.set(5, 3, 5);
+    scene.add(dirLight);
+
+    earth.rotation.y = 3.2;
+    earth.rotation.x = 0.2;
+
+    let isZooming = false;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!isZooming) {
+        earth.rotation.y += 0.002;
+        clouds.rotation.y += 0.0028;
+      }
+      stars.rotation.y -= 0.0003;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // 2. SEQUENCE ANIMATION
+    function startJourney() {
+      isZooming = true;
+      const vid = document.querySelector('#scene-sinharaja video');
+      if (vid) vid.play().catch(() => {});
+
+      const tl = gsap.timeline();
+
+      tl.to('#scene-start', {
+        opacity: 0,
+        duration: 0.6,
+        onComplete: () => document.getElementById('scene-start').classList.remove('active')
+      });
+
+      tl.to(earth.rotation, { y: 4.55, x: 0.12, duration: 2.4, ease: "power2.inOut" }, "<");
+      tl.to(clouds.rotation, { y: 4.65, x: 0.12, duration: 2.4, ease: "power2.inOut" }, "<");
+
+      tl.to(camera.position, { z: 1.38, duration: 2.6, ease: "power3.in" }, "-=1.8");
+
+      tl.to('#scene-location', {
+        opacity: 1,
+        scale: 1,
+        duration: 0.8,
+        ease: "back.out(1.7)",
+        onStart: () => document.getElementById('scene-location').classList.add('active')
+      }, "-=0.3");
+
+      tl.to('#scene-location', {
+        opacity: 0,
+        scale: 1.3,
+        duration: 0.8,
+        delay: 1.4,
+        onComplete: () => document.getElementById('scene-location').classList.remove('active')
+      });
+
+      tl.to('#scene-sinharaja', {
+        opacity: 1,
+        scale: 1,
+        duration: 1.3,
+        ease: "power2.out",
+        onStart: () => document.getElementById('scene-sinharaja').classList.add('active')
+      }, "-=0.5");
+
+      tl.to('#scene-sinharaja', {
+        opacity: 0,
+        scale: 1.12,
+        duration: 1.0,
+        delay: 3.4,
+        onComplete: () => document.getElementById('scene-sinharaja').classList.remove('active')
+      });
+
+      tl.to('#scene-profile', {
+        opacity: 1,
+        duration: 1.0,
+        ease: "power2.out",
+        onStart: () => document.getElementById('scene-profile').classList.add('active')
+      }, "-=0.5");
+    }
+
+    // 3. OPEN INVITATION CARD
+    function openInvitation() {
+      const tl = gsap.timeline();
+
+      tl.to('#scene-profile', {
+        opacity: 0,
+        y: -30,
+        duration: 0.7,
+        ease: "power2.in",
+        onComplete: () => document.getElementById('scene-profile').classList.remove('active')
+      });
+
+      tl.fromTo('#scene-invitation',
+        { opacity: 0, scale: 1.08 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 1.1,
+          ease: "power3.out",
+          onStart: () => document.getElementById('scene-invitation').classList.add('active')
+        },
+        "-=0.2"
+      );
+    }
+  </script>
+</body>
+</html>
